@@ -2,10 +2,12 @@ package view;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import java.sql.Connection; 
 
 import java.awt.*;
 import java.awt.event.*;
 import controller.LoginController;
+import model.clsConnections;
 
 public class LoginView extends JFrame {
 
@@ -13,6 +15,7 @@ public class LoginView extends JFrame {
     private JPanel contentPane;
     private JTextField txtUn;
     private JPasswordField txtPw;
+    private Connection conn;
 
     public static void main(String[] args) {
         EventQueue.invokeLater(new Runnable() {
@@ -28,6 +31,10 @@ public class LoginView extends JFrame {
     }
 
     public LoginView() {
+    	
+    	clsConnections db = new clsConnections();
+        conn = db.setConnection("root", "");
+    	
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setBounds(100, 100, 484, 299);
         contentPane = new JPanel();
