@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.awt.*;
 import java.awt.event.*;
 import controller.LoginController;
+import model.Account;
+import model.AccountDAO;
 import model.clsConnections;
 
 public class LoginView extends JFrame {
@@ -31,6 +33,7 @@ public class LoginView extends JFrame {
     }
 
     public LoginView() {
+    	Account acc = new Account();
     	
     	clsConnections db = new clsConnections();
         conn = db.setConnection("root", "");
@@ -52,12 +55,13 @@ public class LoginView extends JFrame {
         lblTitle.setFont(new Font("Arial Black", Font.BOLD, 16));
         lblTitle.setBounds(10, 5, 179, 26);
         pnlTitle.add(lblTitle);
-
+        
         JComboBox cbAccountType = new JComboBox();
         cbAccountType.setModel(new DefaultComboBoxModel(new String[] {"Student", "Admin"}));
         cbAccountType.setSelectedIndex(0);
         cbAccountType.setBounds(387, 0, 71, 22);
         contentPane.add(cbAccountType);
+
 
         txtUn = new JTextField();
         txtUn.setBounds(77, 83, 146, 20);
@@ -81,11 +85,14 @@ public class LoginView extends JFrame {
             public void actionPerformed(ActionEvent e) {
                 String username = txtUn.getText().trim();
                 String password = new String(txtPw.getPassword()).trim();
+                acc.setUsername(username);
+                acc.setPassword(password);
+                acc.setTypeID(cbAccountType.getSelectedIndex()+1);
 
                 // Create the controller and handle the login
                 LoginController loginController = new LoginController(LoginView.this);
                 try {
-					loginController.handleLogin(username, password);
+					loginController.handleLogin(acc);
 				} catch (Exception e1) {
 					// TODO Auto-generated catch block
 					e1.printStackTrace();
@@ -104,6 +111,17 @@ public class LoginView extends JFrame {
         });
         btnCreateAccount.setBounds(217, 174, 125, 23);
         contentPane.add(btnCreateAccount);
+        
+        cbAccountType.addItemListener(new ItemListener() {
+            @Override
+            public void itemStateChanged(ItemEvent e) {
+                if (e.getStateChange() == ItemEvent.SELECTED) {
+                    String selected = cbAccountType.getSelectedItem().toString();
+                    btnCreateAccount.setVisible(selected.equals("Student"));
+                }
+            }
+        });
+
     }
 
     // Methods to be called by the controller
@@ -115,9 +133,17 @@ public class LoginView extends JFrame {
         JOptionPane.showMessageDialog(this, message, "Success", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    public void openDashboard() {
-        StudentDashboardView sdv =new StudentDashboardView();
-        sdv.setVisible(true);
-        this.dispose();
+    public void openStudentDashboard() {
+    	StudentDashboard sd = new StudentDashboard();
+    	sd.setVisible(true);
+    	this.setVisible(false);
     }
+    
+    public void openAdminDashboard(Account adminAccount) {
+    	AdminDashboard ad = new AdminDashboard(adminAccount);
+    	ad.setVisible(true);
+    	this.setVisible(false);
+    	
+    }
+    
 }

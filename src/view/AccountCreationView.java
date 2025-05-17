@@ -31,7 +31,7 @@ public class AccountCreationView extends JFrame {
 
     public AccountCreationView() {
     	this.conn = new clsConnections().setConnection("root", "");
-        this.accountController = new AccountController(conn);
+        this.accountController = new AccountController();
         this.departmentController = new DepartmentController(conn);
         this.programsController = new ProgramsController(conn);
 
