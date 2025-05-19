@@ -1,20 +1,44 @@
 package model;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 
 public class clsConnections {
-    private String DBDriver = "com.mysql.cj.jdbc.Driver";
+    private static clsConnections instance;
+    private static Connection connection;
+    private final String DBDriver = "com.mysql.cj.jdbc.Driver";
+    private final String URL = "jdbc:mysql://localhost/election_db";
+    private final String DBUsername = "root";     
+    private final String DBPassword = "";        
 
-    public Connection setConnection(String DBUsername, String DBPassword) {
-        Connection conn = null;
+    public clsConnections() {
         try {
             Class.forName(DBDriver);
-            conn = DriverManager.getConnection("jdbc:mysql://localhost/election_db", DBUsername, DBPassword);
-        } catch (ClassNotFoundException e) {
-            System.err.println("Failed to load database driver.");
-        } catch (SQLException e) {
-            System.err.println("Error SQL");
+            connection = DriverManager.getConnection("jdbc:mysql://localhost/election_db", "root", "");
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        return conn;
+    }
+
+    public static clsConnections getInstance() {
+        if (instance == null) {
+            instance = new clsConnections();
+        }
+        return instance;
+    }
+
+    public Connection getConnection() {
+        return connection;
+    }
+    public Connection setConnection(String user, String password) {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver"); 
+            String url = "jdbc:mysql://localhost:3306/election_db"; 
+            return DriverManager.getConnection(url, user, password);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }

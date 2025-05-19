@@ -1,7 +1,9 @@
 package controller;
 
+import model.Program;
 import model.ProgramsDAO;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 
 public class ProgramsController {
@@ -18,4 +20,9 @@ public class ProgramsController {
     public int handleGetProgramID(String programName) {
         return programsDAO.getProgramID(programName);
     }
+
+	public Program getProgramById(int programID) throws SQLException {
+		// TODO Auto-generated method stub
+		return programsDAO.getProgramByID(programID);
+	}
 }

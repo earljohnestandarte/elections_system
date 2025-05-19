@@ -7,6 +7,7 @@ public class Account {
     private String fUMail;
     private int studentID;
     private String password;
+    private String status;
 
     // Getters and setters
     public int getAccountID() {
@@ -54,6 +55,13 @@ public class Account {
     }
 
     public void setPassword(String password) {
+        this.password = password;
+    }
+    public String getStatus() {
+        return password;
+    }
+
+    public void setStatus(String password) {
         this.password = password;
     }
 }

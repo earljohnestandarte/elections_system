@@ -1,7 +1,12 @@
 package view;
 
 import controller.AccountController;
+import controller.ElectionController;
+import controller.PositionController;
+
 import model.Account;
+import model.Election;
+import model.Position;
 import model.StudentAccount;
 
 import javax.swing.*;
@@ -17,7 +22,7 @@ public class AdminDashboard extends JFrame {
 
     public AdminDashboard(Account adminAccount) {
         AccountController controller = new AccountController();
-
+        
         setTitle("Admin Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(900, 650);
@@ -25,7 +30,7 @@ public class AdminDashboard extends JFrame {
 
         Font defaultFont = new Font("Segoe UI", Font.PLAIN, 14);
 
-        // HEADER
+        // Header Panel
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(new Color(33, 33, 33));
         headerPanel.setPreferredSize(new Dimension(900, 55));
@@ -54,11 +59,11 @@ public class AdminDashboard extends JFrame {
         headerPanel.add(adminLabel, BorderLayout.WEST);
         headerPanel.add(signOutButton, BorderLayout.EAST);
 
-        // MAIN TABS
+        // Main Tabs
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.setFont(defaultFont);
 
-        // ACCOUNT MANAGEMENT TAB
+        // Account Management
         JPanel accountPanel = new JPanel(new BorderLayout());
         accountPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
@@ -72,15 +77,12 @@ public class AdminDashboard extends JFrame {
 
         JTable table = new JTable(tableModel);
         table.setRowHeight(30);
-
         table.getColumn("Action").setCellRenderer(new ButtonRenderer());
         table.getColumn("Action").setCellEditor(new ButtonEditor(new JCheckBox(), table, controller, adminAccount));
 
         List<StudentAccount> accounts = controller.handleGetStudentAccounts();
-
         for (StudentAccount acc : accounts) {
             String actionLabel = acc.getStatus().equalsIgnoreCase("Pending") ? "Activate" : "Deactivate";
-
             tableModel.addRow(new Object[]{
                 acc.getAccountID(),
                 acc.getType(),
@@ -94,9 +96,8 @@ public class AdminDashboard extends JFrame {
         JScrollPane scrollPane = new JScrollPane(table);
         accountPanel.add(scrollPane, BorderLayout.CENTER);
 
-        // ELECTION MANAGEMENT
+        // Election Management
         JPanel electionPanel = new JPanel(new BorderLayout());
-        electionPanel.add(new JLabel("Election Panel Placeholder"));
         JButton createElectionBtn = new JButton("Create Election");
         electionFormPanel = createElectionForm();
         electionFormPanel.setVisible(false);
@@ -114,7 +115,7 @@ public class AdminDashboard extends JFrame {
         electionPanel.add(topElectionPanel, BorderLayout.NORTH);
         electionPanel.add(electionFormPanel, BorderLayout.CENTER);
 
-        // RECORDS
+        // View Records
         JPanel recordsPanel = new JPanel();
         recordsPanel.add(new JLabel("Records Placeholder"));
 
@@ -139,25 +140,22 @@ public class AdminDashboard extends JFrame {
         form.setBorder(BorderFactory.createTitledBorder("Election Details"));
         form.setBackground(Color.WHITE);
         Font defaultFont = new Font("Segoe UI", Font.PLAIN, 14);
+        Election election = new Election();
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(8, 8, 8, 8);
         gbc.anchor = GridBagConstraints.WEST;
-
-        JLabel titleLabel = new JLabel("Election Title:");
-        JLabel startDateLabel = new JLabel("Election Start Date (YYYY-MM-DD):");
-        JLabel endDateLabel = new JLabel("Election End Date (YYYY-MM-DD):");
-        JLabel positionLabel = new JLabel("Available Positions:");
 
         JTextField titleField = new JTextField(20);
         JTextField startDateField = new JTextField(20);
         JTextField endDateField = new JTextField(20);
 
         int row = 0;
-        formAdd(form, titleLabel, titleField, gbc, row++);
-        formAdd(form, startDateLabel, startDateField, gbc, row++);
-        formAdd(form, endDateLabel, endDateField, gbc, row++);
+        formAdd(form, new JLabel("Election Title:"), titleField, gbc, row++);
+        formAdd(form, new JLabel("Start Date (YYYY-MM-DD):"), startDateField, gbc, row++);
+        formAdd(form, new JLabel("End Date (YYYY-MM-DD):"), endDateField, gbc, row++);
 
+        JLabel positionLabel = new JLabel("Available Positions:");
         gbc.gridx = 0;
         gbc.gridy = row;
         form.add(positionLabel, gbc);
@@ -168,45 +166,54 @@ public class AdminDashboard extends JFrame {
         positionScrollPane.setPreferredSize(new Dimension(300, 150));
 
         gbc.gridx = 1;
-        gbc.gridy = row++;
         form.add(positionScrollPane, gbc);
+        row++;
 
         JButton addPositionBtn = new JButton("Add Position");
         addPositionBtn.setFont(defaultFont);
         addPositionBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
         addPositionBtn.addActionListener(e -> {
             JTextField newPositionField = new JTextField(20);
+            JTextField maxCandidateField = new JTextField(5);
+
             int result = JOptionPane.showConfirmDialog(
                 this,
-                new Object[]{"Enter new position:", newPositionField},
+                new Object[]{"Enter new position:", newPositionField, "Max candidates:", maxCandidateField},
                 "Add Position",
                 JOptionPane.OK_CANCEL_OPTION
             );
 
             if (result == JOptionPane.OK_OPTION) {
-                String positionText = newPositionField.getText().trim();
-                if (!positionText.isEmpty()) {
-                    JPanel positionItemPanel = new JPanel(new BorderLayout(5, 5));
-                    positionItemPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 35));
+                String posText = newPositionField.getText().trim();
+                String maxText = maxCandidateField.getText().trim();
 
-                    JTextField positionField = new JTextField(positionText);
-                    positionField.setFont(defaultFont);
-                    positionItemPanel.add(positionField, BorderLayout.CENTER);
+                if (!posText.isEmpty() && !maxText.isEmpty()) {
+                    try {
+                        int max = Integer.parseInt(maxText);
+                        JPanel posPanel = new JPanel(new BorderLayout(5, 5));
+                        posPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 35));
 
-                    JButton removeButton = new JButton("Remove");
-                    removeButton.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-                    removeButton.setFocusPainted(false);
-                    removeButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-                    removeButton.addActionListener(ev -> {
-                        positionListPanel.remove(positionItemPanel);
+                        JTextField posField = new JTextField(posText + " (Max: " + max + ")");
+                        posField.setFont(defaultFont);
+
+                        JButton removeBtn = new JButton("Remove");
+                        removeBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+                        removeBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+                        removeBtn.addActionListener(ev -> {
+                            positionListPanel.remove(posPanel);
+                            positionListPanel.revalidate();
+                            positionListPanel.repaint();
+                        });
+
+                        posPanel.add(posField, BorderLayout.CENTER);
+                        posPanel.add(removeBtn, BorderLayout.EAST);
+                        positionListPanel.add(posPanel);
                         positionListPanel.revalidate();
                         positionListPanel.repaint();
-                    });
-
-                    positionItemPanel.add(removeButton, BorderLayout.EAST);
-                    positionListPanel.add(positionItemPanel);
-                    positionListPanel.revalidate();
-                    positionListPanel.repaint();
+                    } catch (NumberFormatException ex) {
+                        JOptionPane.showMessageDialog(this, "Invalid number for max candidates.", "Error", JOptionPane.ERROR_MESSAGE);
+                    }
                 }
             }
         });
@@ -223,55 +230,79 @@ public class AdminDashboard extends JFrame {
         submitBtn.setFocusPainted(false);
 
         submitBtn.addActionListener(e -> {
+        	ElectionController electionController = new ElectionController(); 
+        	PositionController positionController = new PositionController();
+        	
             String title = titleField.getText().trim();
             String start = startDateField.getText().trim();
             String end = endDateField.getText().trim();
 
-            Component[] components = positionListPanel.getComponents();
-            java.util.List<String> positions = new java.util.ArrayList<>();
-            for (Component c : components) {
+            if (title.isEmpty() || start.isEmpty() || end.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please complete the election fields.", "Missing Info", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            election.setTitle(title);
+            election.setStartDate(start);
+            election.setEndDate(end);
+
+            List<Position> positions = new java.util.ArrayList<>();
+            for (Component c : positionListPanel.getComponents()) {
                 if (c instanceof JPanel) {
-                    for (Component inner : ((JPanel) c).getComponents()) {
-                        if (inner instanceof JTextField) {
-                            String pos = ((JTextField) inner).getText().trim();
-                            if (!pos.isEmpty()) positions.add(pos);
-                        }
+                    JTextField field = (JTextField) ((JPanel) c).getComponent(0);
+                    String text = field.getText().trim();
+                    String[] parts = text.split("\\(Max: ");
+                    if (parts.length == 2) {
+                        String posTitle = parts[0].trim();
+                        try {
+                            int max = Integer.parseInt(parts[1].replace(")", "").trim());
+                            Position pos = new Position();
+                            pos.setTitle(posTitle);
+                            pos.setMaxCandidate(max);
+                            positions.add(pos);
+                        } catch (NumberFormatException ignored) {}
                     }
                 }
             }
 
-            if (title.isEmpty() || start.isEmpty() || end.isEmpty() || positions.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Please fill out all fields and add at least one position.", "Missing Info", JOptionPane.WARNING_MESSAGE);
+            if (positions.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please add at least one valid position.", "Missing Info", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            JOptionPane.showMessageDialog(this,
-                "Election Created:\nTitle: " + title +
-                "\nStart: " + start +
-                "\nEnd: " + end +
-                "\nPositions: " + String.join(", ", positions),
-                "Success",
-                JOptionPane.INFORMATION_MESSAGE
-            );
+            try {
+                // Save election first
+                int electionID = electionController.createElection(election.getTitle(), election.getStartDate(), election.getEndDate()); // modify this method to return the inserted ID
+
+                // Save positions with the electionID
+                for (Position pos : positions) {
+                    pos.setElectionID(electionID);
+                    positionController.addPosition(pos);
+                }
+
+                JOptionPane.showMessageDialog(this,
+                    "Election and positions saved successfully!",
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
+
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this,
+                    "Error saving election: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            }
         });
 
-        gbc.gridx = 1;
+
         gbc.gridy = row;
         form.add(submitBtn, gbc);
-
         return form;
     }
 
     private void formAdd(JPanel panel, JLabel label, JTextField field, GridBagConstraints gbc, int row) {
         label.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-
-        gbc.gridx = 0;
-        gbc.gridy = row;
-        panel.add(label, gbc);
-
-        gbc.gridx = 1;
-        panel.add(field, gbc);
+        gbc.gridx = 0; gbc.gridy = row; panel.add(label, gbc);
+        gbc.gridx = 1; panel.add(field, gbc);
     }
 }
 
@@ -280,19 +311,15 @@ class ButtonRenderer extends JButton implements TableCellRenderer {
         setOpaque(true);
     }
 
-    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
         String status = table.getValueAt(row, 4).toString();
         setText((value == null) ? "Action" : value.toString());
-
         if ("Pending".equalsIgnoreCase(status)) {
-            setBackground(Color.GREEN);
-            setForeground(Color.BLACK);
+            setBackground(Color.GREEN); setForeground(Color.BLACK);
         } else if ("Activated".equalsIgnoreCase(status)) {
-            setBackground(Color.RED);
-            setForeground(Color.WHITE);
+            setBackground(Color.RED); setForeground(Color.WHITE);
         } else {
-            setBackground(UIManager.getColor("Button.background"));
-            setForeground(Color.BLACK);
+            setBackground(UIManager.getColor("Button.background")); setForeground(Color.BLACK);
         }
         return this;
     }
@@ -300,18 +327,17 @@ class ButtonRenderer extends JButton implements TableCellRenderer {
 
 class ButtonEditor extends DefaultCellEditor {
     private final JButton button;
-    private String label;
     private boolean isPushed;
     private final JTable table;
     private final AccountController controller;
     private final Account adminAccount;
+    private String label;
 
     public ButtonEditor(JCheckBox checkBox, JTable table, AccountController controller, Account adminAccount) {
         super(checkBox);
         this.table = table;
         this.controller = controller;
         this.adminAccount = adminAccount;
-
         button = new JButton();
         button.setOpaque(true);
         button.setBackground(new Color(66, 133, 244));
@@ -324,8 +350,8 @@ class ButtonEditor extends DefaultCellEditor {
                 String currentStatus = table.getValueAt(row, 4).toString();
                 int accountID = Integer.parseInt(table.getValueAt(row, 0).toString());
                 String username = table.getValueAt(row, 2).toString();
-
                 String newStatus = currentStatus.equalsIgnoreCase("Pending") ? "Activated" : "Deactivated";
+
                 controller.handleUpdateStatus(accountID, newStatus);
                 JOptionPane.showMessageDialog(button, "Account " + username + " set to " + newStatus);
 
@@ -339,7 +365,7 @@ class ButtonEditor extends DefaultCellEditor {
         });
     }
 
-    public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+    public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int col) {
         label = (value == null) ? "Action" : value.toString();
         button.setText(label);
         isPushed = true;

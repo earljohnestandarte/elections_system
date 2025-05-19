@@ -1,7 +1,9 @@
 package controller;
 
+import model.Department;
 import model.DepartmentDAO;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 
 public class DepartmentController {
@@ -17,5 +19,13 @@ public class DepartmentController {
 
     public int handleGetDepartmentID(String departmentName) {
         return departmentDAO.getDepartmentID(departmentName);
+    }
+    public Department handelGetDepartmentByID(int departmentID) {
+        try {
+            return departmentDAO.getDepartmentByID(departmentID);
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }

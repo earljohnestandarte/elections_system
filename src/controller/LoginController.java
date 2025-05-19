@@ -1,5 +1,7 @@
 package controller;
 
+import java.sql.Connection;
+
 import model.Account;
 import model.AccountDAO;
 import view.LoginView;
@@ -7,9 +9,11 @@ import view.LoginView;
 public class LoginController {
     
     private LoginView loginView;
+    private Connection conn;
     
-    public LoginController(LoginView loginView) {
+    public LoginController(LoginView loginView, Connection conn) {
         this.loginView = loginView;
+        this.conn = conn;
     }
     
     public void handleLogin(Account acc) throws Exception {
@@ -39,7 +43,7 @@ public class LoginController {
 
             if (typeID == 1) {
                 loginView.showSuccessMessage("Student Log in successful!");
-                loginView.openStudentDashboard();
+                loginView.openStudentDashboard(acc);
             } else if (typeID == 2) {
                 loginView.showSuccessMessage("Admin Log in successful!");
                 loginView.openAdminDashboard(acc);

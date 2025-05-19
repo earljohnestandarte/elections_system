@@ -9,6 +9,7 @@ import java.awt.event.*;
 import controller.LoginController;
 import model.Account;
 import model.AccountDAO;
+import model.StudentAccount;
 import model.clsConnections;
 
 public class LoginView extends JFrame {
@@ -90,7 +91,7 @@ public class LoginView extends JFrame {
                 acc.setTypeID(cbAccountType.getSelectedIndex()+1);
 
                 // Create the controller and handle the login
-                LoginController loginController = new LoginController(LoginView.this);
+                LoginController loginController = new LoginController(LoginView.this, conn);
                 try {
 					loginController.handleLogin(acc);
 				} catch (Exception e1) {
@@ -133,8 +134,8 @@ public class LoginView extends JFrame {
         JOptionPane.showMessageDialog(this, message, "Success", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    public void openStudentDashboard() {
-    	StudentDashboard sd = new StudentDashboard();
+    public void openStudentDashboard(Account studentAccount) throws Exception {
+    	StudentDashboard sd = new StudentDashboard(studentAccount);
     	sd.setVisible(true);
     	this.setVisible(false);
     }

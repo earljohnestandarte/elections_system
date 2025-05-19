@@ -55,5 +55,43 @@ public class DepartmentDAO {
         }
         return departmentID;
     }
+    
+    public Department getDepartmentByID(int departmentID) throws SQLException {
+        String sql = "SELECT * FROM department WHERE departmentID = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, departmentID);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                Department department = new Department();
+                department.setDepartmentID(rs.getInt("departmentID"));
+                department.setName(rs.getString("name"));
+                department.setCollegeID(rs.getInt("collegeID"));
+                return department;
+            }
+        }
+        return null;
+    }
+    
+    public College getCollegeByDepartmentID(int departmentID) {
+        String sql = "SELECT c.collegeID, c.name, c.description FROM department d " +
+                     "LEFT JOIN college c ON d.collegeID = c.collegeID " +
+                     "WHERE d.departmentID = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, departmentID);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                College college = new College();
+                college.setCollegeID(rs.getInt("collegeID"));
+                college.setName(rs.getString("name"));
+                college.setDescription(rs.getString("description"));
+                return college;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+
 
 }

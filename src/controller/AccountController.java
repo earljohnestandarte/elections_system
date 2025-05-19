@@ -2,6 +2,7 @@ package controller;
 
 import java.util.List;
 
+import model.Account;
 import model.AccountDAO;
 import model.StudentAccount;
 
@@ -31,4 +32,9 @@ public class AccountController {
     public boolean handleUpdateStatus(int accountID, String newStatus) {
         return accountDAO.updateAccountStatus(accountID, newStatus);
     }
+    
+    public Account handleGetAccountByStudentID(int studentID) {
+    	return accountDAO.getAccountByStudentID(studentID);
+    }
+
 }

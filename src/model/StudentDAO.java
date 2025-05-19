@@ -6,15 +6,8 @@ import java.security.MessageDigest;
 public class StudentDAO {
     private Connection connection;
 
-    public StudentDAO() {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/election_db", "root", "");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("JDBC Driver not found", e);
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to connect to DB", e);
-        }
+    public StudentDAO(Connection connection) {
+        this.connection = connection;
     }
 
     // ✅ Insert student data and return generated studentID
@@ -56,5 +49,32 @@ public class StudentDAO {
         stmt.setString(4, hashedPassword);
 
         stmt.executeUpdate();
+    }
+    
+
+    public Student getStudentById(int studentID) {
+        Student student = null;
+        String sql = "SELECT * FROM student WHERE studentID = ?";
+
+        Connection conn = clsConnections.getInstance().getConnection();
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, studentID);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                student = new Student();
+                student.setStudentID(rs.getInt("studentID"));
+                student.setFname(rs.getString("fName"));
+                student.setLname(rs.getString("lName"));
+                student.setDepartmentID(rs.getInt("departmentID"));
+                student.setProgramID(rs.getInt("programID"));
+                student.setYearLevel(rs.getInt("yearLevel"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return student;
     }
 }

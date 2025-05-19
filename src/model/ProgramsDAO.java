@@ -58,6 +58,24 @@ public class ProgramsDAO {
         }
         return programID;
     }
+    
+    public Program getProgramByID(int programID) throws SQLException {
+        String sql = "SELECT * FROM program WHERE programID = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, programID);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                Program program = new Program();
+                program.setProgramID(rs.getInt("programID"));
+                program.setName(rs.getString("name"));
+                program.setDescription(rs.getString("description"));
+                program.setDepartmentID(rs.getInt("departmentID"));
+                return program;
+            }
+        }
+        return null;
+    }
+
 
 
 }

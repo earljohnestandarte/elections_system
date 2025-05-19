@@ -10,8 +10,8 @@ public class AccountDAO {
     private Connection connection;
 
     public AccountDAO() {
-        clsConnections connObj = new clsConnections();
-        this.connection = connObj.setConnection("root", "");
+        clsConnections connObj = clsConnections.getInstance(); // Singleton pattern
+        this.connection = connObj.getConnection();             // Reuse connection
     }
 
     public List<Account> getAllAccounts() {
@@ -49,30 +49,31 @@ public class AccountDAO {
         String hashedPassword = hashedPasswordBuilder.toString();
 
         String sql = "INSERT INTO account (typeID, username, fUMail, studentID, password, status) VALUES (1, ?, ?, ?, ?, 'Pending')";
-        PreparedStatement stmt = connection.prepareStatement(sql);
-        stmt.setString(1, username);
-        stmt.setString(2, email);
-        stmt.setInt(3, studentID);
-        stmt.setString(4, hashedPassword);
-
-        stmt.executeUpdate();
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            stmt.setString(2, email);
+            stmt.setInt(3, studentID);
+            stmt.setString(4, hashedPassword);
+            stmt.executeUpdate();
+        }
     }
 
     public int insertStudent(String fname, String lname, int deptID, int programID, int yearLevel) throws Exception {
         String sql = "INSERT INTO student (fName, lName, departmentID, programID, yearLevel) VALUES (?, ?, ?, ?, ?)";
-        PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-        stmt.setString(1, fname);
-        stmt.setString(2, lname);
-        stmt.setInt(3, deptID);
-        stmt.setInt(4, programID);
-        stmt.setInt(5, yearLevel);
-        stmt.executeUpdate();
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, fname);
+            stmt.setString(2, lname);
+            stmt.setInt(3, deptID);
+            stmt.setInt(4, programID);
+            stmt.setInt(5, yearLevel);
+            stmt.executeUpdate();
 
-        ResultSet rs = stmt.getGeneratedKeys();
-        if (rs.next()) {
-            return rs.getInt(1);
-        } else {
-            throw new SQLException("Failed to retrieve studentID.");
+            ResultSet rs = stmt.getGeneratedKeys();
+            if (rs.next()) {
+                return rs.getInt(1);
+            } else {
+                throw new SQLException("Failed to retrieve studentID.");
+            }
         }
     }
 
@@ -102,21 +103,19 @@ public class AccountDAO {
         String hashedInputPassword = hashedInputBuilder.toString();
 
         String sql = "SELECT * FROM account WHERE username=? AND password=? AND typeID =?";
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/election_db", "root", "");
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, username);
             stmt.setString(2, hashedInputPassword);
             stmt.setInt(3, typeID);
 
             ResultSet rs = stmt.executeQuery();
-            
             return rs.next();
         } catch (SQLException e) {
             e.printStackTrace();
             return false;
         }
     }
+
     public void debugSQL(String username, String password) throws NoSuchAlgorithmException {
         MessageDigest md = MessageDigest.getInstance("MD5");
         byte[] digest = md.digest(password.getBytes());
@@ -125,11 +124,9 @@ public class AccountDAO {
             hashedInputBuilder.append(String.format("%02x", b & 0xff));
         }
         String hashedInputPassword = hashedInputBuilder.toString();
-        
-        String sql = "SELECT * FROM account WHERE username=? AND password=?";
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/election_db", "root", "");
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
 
+        String sql = "SELECT * FROM account WHERE username=? AND password=?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, username);
             stmt.setString(2, hashedInputPassword);
 
@@ -150,33 +147,32 @@ public class AccountDAO {
             e.printStackTrace();
         }
     }
-    
+
     public String getStatus(String username, String password, int typeID) throws NoSuchAlgorithmException {
-    	String status = "";
-    	
-    	MessageDigest md = MessageDigest.getInstance("MD5");
+        String status = "";
+
+        MessageDigest md = MessageDigest.getInstance("MD5");
         byte[] digest = md.digest(password.getBytes());
         StringBuilder hashedInputBuilder = new StringBuilder();
         for (byte b : digest) {
             hashedInputBuilder.append(String.format("%02x", b & 0xff));
         }
         String hashedInputPassword = hashedInputBuilder.toString();
-    	String sql = "SELECT status FROM account WHERE username =? AND password=? AND typeID=?";
-    	try(Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/election_db", "root", "");
-    		PreparedStatement stmt = conn.prepareStatement(sql)){
-    		
-    		stmt.setString(1, username);
-    		stmt.setString(2, hashedInputPassword);
-    		stmt.setInt(3, typeID);
-    		
-    		ResultSet rs = stmt.executeQuery();
+
+        String sql = "SELECT status FROM account WHERE username =? AND password=? AND typeID=?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            stmt.setString(2, hashedInputPassword);
+            stmt.setInt(3, typeID);
+
+            ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 status = rs.getString("status");
             }
-    	} catch (SQLException e) {
-    		e.printStackTrace();
-    	}
-		return status;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return status;
     }
 
     public List<StudentAccount> getStudentAccounts() {
@@ -185,9 +181,7 @@ public class AccountDAO {
         String sql = "SELECT ac.accountID, ty.description, ac.username, ac.fuMail, ac.status " +
                      "FROM account ac JOIN type ty ON ac.typeID = ty.typeID WHERE ty.typeID = 1";
 
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/election_db", "root", "");
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 int accountID = rs.getInt("accountID");
@@ -206,13 +200,10 @@ public class AccountDAO {
         return studentAccounts;
     }
 
-    
     public boolean updateAccountStatus(int accountID, String newStatus) {
         String sql = "UPDATE account SET status = ? WHERE accountID = ?";
 
-        try (Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/election_db", "root", "");
-        	PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, newStatus);
             stmt.setInt(2, accountID);
 
@@ -223,6 +214,55 @@ public class AccountDAO {
             System.err.println("Error updating account status: " + e.getMessage());
             return false;
         }
+    }
+
+    public Account getAccountByStudentID(int studentID) {
+        Account account = null;
+        String sql = "SELECT * FROM account WHERE studentID = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, studentID);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                account = new Account();
+                account.setAccountID(rs.getInt("accountID"));
+                account.setUsername(rs.getString("username"));
+                account.setFUMail(rs.getString("fuMail"));
+                account.setPassword(rs.getString("password"));
+                account.setStatus(rs.getString("status"));
+                // Set other Account fields as needed
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return account;
+    }
+
+    public int getStudentID(String username, String password) throws NoSuchAlgorithmException, SQLException {
+        MessageDigest md = MessageDigest.getInstance("MD5");
+        byte[] digest = md.digest(password.getBytes());
+        StringBuilder hashedInputBuilder = new StringBuilder();
+        for (byte b : digest) {
+            hashedInputBuilder.append(String.format("%02x", b & 0xff));
+        }
+        String hashedInputPassword = hashedInputBuilder.toString();
+
+        String sql = "SELECT studentID FROM account WHERE username=? AND password=?";
+        int studentID = -1;
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            stmt.setString(2, hashedInputPassword); 
+
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                studentID = rs.getInt("studentID");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return studentID;
     }
 
 }
