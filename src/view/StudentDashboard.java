@@ -1,31 +1,36 @@
 package view;
 
-import javax.swing.*;
-import javax.swing.border.*;
-import javax.swing.table.*;
-
-import model.Account;
-import model.College;
-import model.Department;
-import model.Student;
-import model.Program;
-import model.StudentAccount;
 import controller.AccountController;
 import controller.CollegeController;
 import controller.DepartmentController;
 import controller.ProgramsController;
 import controller.StudentController;
-
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.sql.Connection;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.border.*;
+import javax.swing.table.*;
+import model.Account;
+import model.College;
+import model.Department;
+import model.Election;
+import model.ElectionDAO;
+import model.Program;
+import model.Student;
+
+
 
 public class StudentDashboard extends JFrame {
 
     private static final long serialVersionUID = 1L;
     private JPanel contentPane;
     private Connection conn;
+
+    // Put these two at the top of your class:
+    private DefaultTableModel model;
+    private JTable table;
+
 
     public StudentDashboard(Account studentAccount) throws Exception {
     	Student student = new Student();
@@ -124,10 +129,31 @@ public class StudentDashboard extends JFrame {
         electionsPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
         String[] columns = {"Election Name", "Start Date", "End Date", "Status", "Action"};
-        Object[][] data = {
-            {"Student Council", "2025-06-01", "2025-06-10", "Active", "Vote Now"},
-            {"College Council", "2025-07-01", "2025-07-10", "Upcoming", "Coming Soon"},
+        ElectionDAO electionDAO = new ElectionDAO();
+        List<Election> elections = electionDAO.getAllElections();
+
+        Object[][] data = new Object[elections.size()][5];
+        for (int i = 0; i < elections.size(); i++) {
+            Election e = elections.get(i);
+            String action = e.getStatus().equalsIgnoreCase("Coming") ? "Coming Soon" : "Vote Now";
+
+            data[i][0] = e.getTitle();
+            data[i][1] = e.getStartDate();
+            data[i][2] = e.getEndDate();
+            data[i][3] = e.getStatus();
+            data[i][4] = action;
+        }
+
+        // No "DefaultTableModel" keyword here!
+        model = new DefaultTableModel(data, columns) {
+            public boolean isCellEditable(int row, int column) {
+                return column == 4;
+            }
         };
+
+        table = new JTable(model);
+
+
 
         DefaultTableModel model = new DefaultTableModel(data, columns) {
             public boolean isCellEditable(int row, int column) {
@@ -192,6 +218,8 @@ public class StudentDashboard extends JFrame {
         contentPane.add(tabbedPane, BorderLayout.CENTER);
     }
 }
+
+
 
 // Renderer with hover style
 class ButtonRendererForStudentDashboard extends JButton implements TableCellRenderer {
