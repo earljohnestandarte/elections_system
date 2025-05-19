@@ -3,16 +3,14 @@ package view;
 import controller.AccountController;
 import controller.DepartmentController;
 import controller.ProgramsController;
+import java.awt.*;
+import java.sql.Connection;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import model.Account;
 import model.Student;
 import model.clsConnections;
-
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.awt.event.*;
-import java.sql.Connection;
-import java.util.List;
 
 public class AccountCreationView extends JFrame {
 
@@ -187,7 +185,9 @@ public class AccountCreationView extends JFrame {
                 account.getFUMail(), account.getPassword());
 
         JOptionPane.showMessageDialog(this, "Account successfully created!");
-        this.dispose();
-        new LoginView().setVisible(true);
+        this.dispose(); 
+        // removed this part, I think no need to create a new instance sa jframe na loginView since already existing man siya. tho unless e x sa user but ma 
+        // wala raman ang entire app if e x to.
+
     }
 }

@@ -122,7 +122,7 @@ public class LoginView extends JFrame {
                 }
             }
         });
-
+        setLocationRelativeTo(null); 
     }
 
     // Methods to be called by the controller
