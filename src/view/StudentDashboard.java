@@ -142,6 +142,7 @@ public class StudentDashboard extends JFrame {
             data[i][2] = e.getEndDate();
             data[i][3] = e.getStatus();
             data[i][4] = action;
+
         }
 
         // No "DefaultTableModel" keyword here!
