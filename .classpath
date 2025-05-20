@@ -7,7 +7,7 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="lib" path="C:\Users\shudi\Downloads\mysql-connector-j-9.3.0\mysql-connector-j-9.3.0\mysql-connector-j-9.3.0.jar">
-		<attributes>
+		<attributes>	
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
